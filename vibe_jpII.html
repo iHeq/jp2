@@ -1,0 +1,749 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>JP II feeling.limited</title>
+<style>
+:root{--bg:#fff;--fg:#000;--mut:#555;--line:#000;--card:#fff;--acc:#000;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#000;--fg:#fff;--mut:#aaa;--line:#fff;--card:#000;--acc:#fff;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#000;--fg:#fff;--mut:#aaa;--line:#fff;--card:#000;--acc:#fff;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 "MS Gothic","MS PGothic","Osaka-Mono",monospace}
+main{max-width:560px;margin:0 auto;padding:20px 16px 40px}
+nav{display:flex;gap:4px;border-bottom:1px solid var(--line);margin-bottom:24px}
+nav button{flex:1;background:none;border:0;border-bottom:2px solid transparent;color:var(--mut);padding:10px;font:inherit;cursor:pointer}
+nav button.on{color:var(--fg);border-color:var(--acc)}
+.h{font-size:14px;border:1px solid var(--line);padding:12px;border-radius:10px;margin-bottom:16px;white-space:pre-line}
+input{width:100%;margin-bottom:12px;background:var(--card);color:var(--fg);border:1px solid var(--line);border-radius:10px;padding:10px;font:inherit}
+.g0{padding:10px 0;border-bottom:1px solid var(--line);font-size:14px}.g0 .t{font-size:16px}
+.stat{color:var(--mut);font-size:13px;text-align:center;margin-bottom:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;min-height:260px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center;cursor:pointer;user-select:none}
+.big{font-size:6.5rem;line-height:1.1}
+.pat{font-size:1.5rem}
+.mut{color:var(--mut)}
+.ans{margin-top:16px;padding-top:16px;border-top:1px solid var(--line);width:100%}
+.row{display:flex;gap:8px;margin-top:14px}
+.row button,.btn{flex:1;padding:12px 4px;border:1px solid var(--line);background:var(--card);color:var(--fg);border-radius:10px;font:inherit;cursor:pointer}
+.row button:hover,.btn:hover{border-color:var(--acc)}
+.btn{flex:none;padding:10px 18px}
+.row small{display:block;color:var(--mut);font-size:11px}
+.s{padding:12px 0;border-bottom:1px solid var(--line);cursor:pointer;font-size:1.25rem}
+.en{display:none;font-size:14px;color:var(--mut)}
+.s.open .en{display:block}
+rt{font-size:.5em;color:var(--mut)}
+.nof rt{display:none}
+b{font-weight:400;cursor:pointer}
+#info{position:sticky;bottom:12px;margin-top:16px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 14px;font-size:14px;min-height:40px}
+.tools{display:flex;gap:8px;margin:12px 0;flex-wrap:wrap}
+.center{text-align:center;margin-top:20px}
+.foot{margin-top:30px;text-align:center;font-size:12px;color:var(--mut)}
+.foot a{color:inherit;cursor:pointer;text-decoration:underline}
+.wm{margin-top:12px;color:var(--fg);font-size:15px;letter-spacing:.3em;line-height:1.9}
+.wm small{display:block;letter-spacing:.2em;font-size:11px;color:var(--mut)}
+.cur{animation:bl 1s steps(1) infinite}
+@keyframes bl{50%{opacity:0}}
+@media(prefers-reduced-motion:reduce){.cur{animation:none}}
+textarea{width:100%;margin:10px 0 6px;background:var(--card);color:var(--fg);border:1px solid var(--line);border-radius:10px;padding:8px;font:12px "MS Gothic",monospace}
+</style></head><body><main>
+<nav id="nav"></nav><div id="v"></div>
+<div class="foot"><a id="aw">add words</a> · <a id="ex">get key</a> · <a id="im">load key</a> · <a id="rs">reset progress</a><div id="kb"></div></div></main>
+<script>
+const KT=`一|いち・ひと(つ)|one
+二|に・ふた(つ)|two
+三|さん・みっ(つ)|three
+四|し・よん|four
+五|ご|five
+六|ろく|six
+七|しち・なな|seven
+八|はち|eight
+九|きゅう・く|nine
+十|じゅう|ten
+百|ひゃく|hundred
+千|せん|thousand
+万|まん|ten thousand
+円|えん|yen
+時|じ・とき|time, o’clock
+日|にち・ひ|day, sun
+本|ほん|book, origin
+人|じん・ひと|person
+月|げつ・つき|month, moon
+火|か・ひ|fire
+水|すい・みず|water
+木|もく・き|tree
+金|きん・かね|gold, money
+土|ど・つち|earth
+曜|よう|weekday
+上|じょう・うえ|above
+下|か・した|below
+中|ちゅう・なか|middle
+半|はん|half
+山|さん・やま|mountain
+川|せん・かわ|river
+元|げん|origin, healthy
+気|き|spirit
+天|てん|heaven, sky
+私|し・わたし|I, private
+今|こん・いま|now
+田|でん・た|rice field
+女|じょ・おんな|woman
+男|だん・おとこ|man
+見|けん・み(る)|see
+行|こう・い(く)|go
+食|しょく・た(べる)|eat
+飲|いん・の(む)|drink
+東|とう・ひがし|east
+西|せい・にし|west
+南|なん・みなみ|south
+北|ほく・きた|north
+口|こう・くち|mouth
+出|しゅつ・で(る)|go out
+右|う・みぎ|right
+左|さ・ひだり|left
+分|ぶん・ふん・わ(かる)|minute, understand
+先|せん・さき|previous, ahead
+生|せい・う(まれる)|life, birth
+大|だい・おお(きい)|big
+学|がく|study
+外|がい・そと|outside
+国|こく・くに|country
+京|きょう|capital
+子|し・こ|child
+小|しょう・ちい(さい)|small
+会|かい・あ(う)|meet
+社|しゃ|company, shrine
+父|ふ・ちち|father
+母|ぼ・はは|mother
+高|こう・たか(い)|tall, expensive
+校|こう|school
+毎|まい|every
+語|ご|language
+文|ぶん|sentence
+帰|き・かえ(る)|return
+入|にゅう・はい(る)|enter
+買|ばい・か(う)|buy
+新|しん・あたら(しい)|new
+聞|ぶん・き(く)|hear, ask
+作|さく・つく(る)|make
+仕|し|serve, work
+事|じ・こと|thing, matter
+電|でん|electricity
+車|しゃ・くるま|car
+休|きゅう・やす(む)|rest
+言|げん・い(う)|say
+読|どく・よ(む)|read
+思|し・おも(う)|think
+次|じ・つぎ|next
+何|なに・なん|what`;
+const GT=`V(short) と思います|I think that…|あした雨がふると思います。
+V(short) と言っていました|(Someone) said that…|先生はあしたテストだと言っていました。
+V ないでください|Please don’t…|ここで食べないでください。
+V のがすきです / じょうずです|like / am good at doing…|本を読むのがすきです。
+S1 が、S2|…, but…|日本語はおもしろいですが、むずかしいです。
+なにか / なにも|something / (not) anything|なにも食べませんでした。
+Short past form (V・Adj)|Plain past: 食べた, 高かった, 学生だった|きのう、えいがを見た。
+Relative clause: V(short) + N|Noun modified by a verb|きのう買った本はおもしろいです。
+S1 から、S2|Because S1, S2|あついから、水をのみます。
+もう / まだ|already / not yet|もう食べましたか。いいえ、まだです。
+A は B より Adj|A is more Adj than B|日本はスイスよりあついです。
+〜のなかで いちばん Adj|most Adj among…|くだもののなかでりんごがいちばんすきです。
+N の / Adj の (one)|the one that is…|これは私のです。あかいのがほしいです。
+N / Adj + なります|become…|げんきになりました。
+V つもりです|plan to…|日本へ行くつもりです。
+どこかに / どこにも|somewhere / (not) anywhere|どこにも行きませんでした。
+Place で (means)|by (means of)|電車で学校へ行きます。
+A から B まで どれぐらいかかりますか|How long from A to B?|うちから学校まで30分ぐらいです。
+V たいです|want to V|日本へ行きたいです。
+V たり、V たりします|do things like V and V|本を読んだり、ねたりします。
+N や N|N and N (and others)|パンやたまごを食べます。
+V ことがあります|have done V before|日本に行ったことがあります。
+V ている|am V-ing / state|いま、本を読んでいます。
+Place に V にいきます|go to do V|本を買いにいきます。`;
+const KM={};
+const K=KT.split("\n").map(l=>{const[f,b,m]=l.split("|");KM[f]={b,m};return{id:"k"+f,f,b,m,t:"k"}});
+const G=GT.split("\n").map((l,i)=>{const[f,m,x]=l.split("|");return{id:"g"+i,f,m,x,t:"g"}});
+const VT=`開ける|あける|open
+閉める|しめる|close
+つける|つける|turn on
+消す|けす|turn off
+急ぐ|いそぐ|hurry
+待つ|まつ|wait
+持つ|もつ|hold, carry
+取る|とる|take
+手伝う|てつだう|help
+呼ぶ|よぶ|call
+話す|はなす|speak
+見せる|みせる|show
+教える|おしえる|teach, tell
+座る|すわる|sit
+立つ|たつ|stand
+入る|はいる|enter
+出る|でる|go out
+覚える|おぼえる|memorize
+忘れる|わすれる|forget
+使う|つかう|use
+遊ぶ|あそぶ|play
+泳ぐ|およぐ|swim
+歩く|あるく|walk
+走る|はしる|run
+乗る|のる|ride
+降りる|おりる|get off
+着る|きる|wear (top)
+履く|はく|wear (bottom)
+かぶる|かぶる|wear (hat)
+思う|おもう|think
+言う|いう|say
+知る|しる|get to know
+考える|かんがえる|think about
+頭|あたま|head
+顔|かお|face
+目|め|eye
+耳|みみ|ear
+鼻|はな|nose
+口|くち|mouth
+手|て|hand
+足|あし|leg, foot
+おなか|おなか|stomach
+髪|かみ|hair
+若い|わかい|young
+やせている|やせている|thin
+長い|ながい|long
+短い|みじかい|short
+高い|たかい|tall, expensive
+低い|ひくい|low
+明るい|あかるい|bright
+暗い|くらい|dark
+広い|ひろい|spacious
+狭い|せまい|narrow
+重い|おもい|heavy
+軽い|かるい|light
+強い|つよい|strong
+弱い|よわい|weak
+有名|ゆうめい|famous
+にぎやか|にぎやか|lively
+静か|しずか|quiet
+便利|べんり|convenient
+親切|しんせつ|kind
+町|まち|town
+田舎|いなか|countryside
+海|うみ|sea
+冬休み|ふゆやすみ|winter break
+旅行|りょこう|trip
+歌|うた|song
+彼|かれ|he, boyfriend
+彼女|かのじょ|she, girlfriend
+天気|てんき|weather
+雨|あめ|rain
+雪|ゆき|snow
+春|はる|spring
+夏|なつ|summer
+秋|あき|autumn
+冬|ふゆ|winter
+朝|あさ|morning
+昼|ひる|noon
+夜|よる|night
+毎日|まいにち|every day
+毎週|まいしゅう|every week
+去年|きょねん|last year
+来年|らいねん|next year
+駅|えき|station
+空港|くうこう|airport
+地下鉄|ちかてつ|subway
+飛行機|ひこうき|airplane
+自転車|じてんしゃ|bicycle
+買い物|かいもの|shopping
+お金|おかね|money
+料理|りょうり|cooking
+病院|びょういん|hospital
+薬|くすり|medicine
+風邪|かぜ|a cold`;
+const VT2=`漢字|かんじ|kanji
+教科書|きょうかしょ|textbook
+ページ||page
+次|つぎ|next
+お金|おかね|money
+荷物|にもつ|baggage
+パソコン||personal computer
+シャワー||shower
+エアコン||air conditioner
+電気|でんき|electricity; light
+窓|まど|window
+電車|でんしゃ|train
+国|くに|country; place of origin
+今週|こんしゅう|this week
+来週|らいしゅう|next week
+来年|らいねん|next year
+夜|よる|night
+大変(な)|たいへん|tough (situation)
+遊ぶ|あそぶ|to play
+急ぐ|いそぐ|to hurry
+返す|かえす|to return (a thing)
+消す|けす|to turn off; to erase
+死ぬ|しぬ|to die
+座る|すわる|to sit down
+立つ|たつ|to stand up
+たばこを吸う|たばこをすう|to smoke
+使う|つかう|to use
+手伝う|てつだう|to help
+入る|はいる|to enter
+持つ|もつ|to carry; to hold
+休む|やすむ|to be absent; to rest
+開ける|あける|to open (something)
+閉める|しめる|to close (something)
+教える|おしえる|to teach; to instruct
+忘れる|わすれる|to forget; to leave behind
+降りる|おりる|to get off
+借りる|かりる|to borrow
+シャワーを浴びる|シャワーをあびる|to take a shower
+つける||to turn on
+電話する|でんわする|to call
+連れてくる|つれてくる|to bring (a person)
+持ってくる|もってくる|to bring (a thing)
+後で|あとで|later on
+すぐ||right away
+ゆっくり||slowly
+結構です|けっこうです|That would be fine.
+本当ですか|ほんとうですか|Really?
+家族|かぞく|family
+おじいさん||grandfather; old man
+おばあさん||grandmother; old woman
+お兄さん|おにいさん|older brother
+お姉さん|おねえさん|older sister
+父|ちち|(my) father
+母|はは|(my) mother
+兄|あに|(my) older brother
+姉|あね|(my) older sister
+妹|いもうと|younger sister
+弟|おとうと|younger brother
+兄弟|きょうだい|brothers and sisters
+男の人|おとこのひと|man
+女の人|おんなのひと|woman
+会社|かいしゃ|company
+食堂|しょくどう|cafeteria
+デパート||department store
+髪|かみ|hair
+口|くち|mouth
+目|め|eye
+眼鏡|めがね|glasses
+歌|うた|song
+サークル||club activity
+車|くるま|car
+長い|ながい|long
+短い|みじかい|short (length)
+速い|はやい|fast
+背が高い|せがたかい|tall (stature)
+背が低い|せがひくい|short (stature)
+頭がいい|あたまがいい|bright; smart
+かわいい||cute
+親切(な)|しんせつ|kind
+便利(な)|べんり|convenient
+歌う|うたう|to sing
+かぶる||to put on (a hat)
+はく||to put on (below the waist)
+知る|しる|to get to know
+住む|すむ|to live
+働く|はたらく|to work
+太る|ふとる|to gain weight
+(めがねを)かける||to put on (glasses)
+着る|きる|to put on (above the waist)
+やせる||to lose weight
+結婚する|けっこんする|to get married
+〜が||..., but
+何も|なにも|not ... anything
+〜人|〜にん|counter for people
+一人|ひとり|one person
+二人|ふたり|two people
+別に|べつに|nothing in particular
+もちろん||of course
+よかったら||if you like
+晴れ|はれ|sunny weather
+雨|あめ|rain
+曇り|くもり|cloudy weather
+雪|ゆき|snow
+天気予報|てんきよほう|weather forecast
+気温|きおん|temperature
+夏|なつ|summer
+冬|ふゆ|winter
+今朝|けさ|this morning
+あさって||the day after tomorrow
+毎週|まいしゅう|every week
+今月|こんげつ|this month
+来月|らいげつ|next month
+会社員|かいしゃいん|office worker
+仕事|しごと|job; work
+カメラ||camera
+カラオケ||karaoke
+所|ところ|place
+トマト||tomato
+はし||chopsticks
+パーティー||party
+バーベキュー||barbecue
+ホームステイ||homestay
+お風呂|おふろ|bath
+スペイン||Spain
+何か|なにか|something
+上手(な)|じょうず|skillful; good at
+下手(な)|へた|clumsy; poor at
+有名(な)|ゆうめい|famous
+洗う|あらう|to wash
+言う|いう|to say
+いる||to need
+遅くなる|おそくなる|to be late
+お風呂に入る|おふろにはいる|to take a bath
+思う|おもう|to think
+切る|きる|to cut
+作る|つくる|to make
+降る|ふる|(rain/snow) falls
+持っていく|もっていく|to take (a thing)
+捨てる|すてる|to throw away
+始める|はじめる|to begin
+運転する|うんてんする|to drive
+洗濯する|せんたくする|to do laundry
+掃除する|そうじする|to clean
+料理する|りょうりする|to cook
+うん||uh-huh; yes
+ううん||uh-uh; no
+いつも||always
+遅く|おそく|(do something) late
+乾杯|かんぱい|Cheers!
+みんなで||all together
+残念(ですね)|ざんねん|That’s too bad.
+まだ + negative||not ... yet
+〜について||about; concerning
+〜度|〜ど|... degrees
+どう||how
+単語|たんご|word; vocabulary
+作文|さくぶん|essay; composition
+試験|しけん|exam
+手紙|てがみ|letter
+メール||e-mail
+ギター||guitar
+ピアノ||piano
+コンサート||concert
+チケット||ticket
+歌舞伎|かぶき|Kabuki
+スキー||ski
+お弁当|おべんとう|boxed lunch
+ピザ||pizza
+病気|びょうき|illness; sickness
+薬|くすり|medicine
+いい子|いいこ|good child
+色|いろ|color
+今度|こんど|near future
+先月|せんげつ|last month
+去年|きょねん|last year
+青い|あおい|blue
+赤い|あかい|red
+黒い|くろい|black
+白い|しろい|white
+寂しい|さびしい|lonely
+若い|わかい|young
+意地悪(な)|いじわる|mean-spirited
+踊る|おどる|to dance
+終わる|おわる|(something) ends
+薬を飲む|くすりをのむ|to take medicine
+人気がある|にんきがある|to be popular
+始まる|はじまる|(something) begins
+弾く|ひく|to play (string instrument or piano)
+もらう||to get (from somebody)
+覚える|おぼえる|to memorize
+出る|でる|to appear; to attend; to exit
+運動する|うんどうする|to exercise
+散歩する|さんぽする|to take a walk
+そう||(I think) so
+〜から||from ...
+〜まで||to (a place/time)
+是非|ぜひ|by all means
+ところで||by the way
+みんな||all
+もう||already
+一つ|ひとつ|one (small items)
+二つ|ふたつ|two
+三つ|みっつ|three
+四つ|よっつ|four
+五つ|いつつ|five
+六つ|むっつ|six
+七つ|ななつ|seven
+八つ|やっつ|eight
+九つ|ここのつ|nine
+十|とお|ten
+季節|きせつ|season
+春|はる|spring
+秋|あき|fall
+牛乳|ぎゅうにゅう|milk
+ケーキ||cake
+すし||sushi
+天ぷら|てんぷら|tempura
+りんご||apple
+料理|りょうり|cuisine
+サッカー||soccer
+野球|やきゅう|baseball
+医者|いしゃ|doctor
+お金持ち|おかねもち|rich person
+有名人|ゆうめいじん|celebrity
+顔|かお|face
+年上|としうえ|someone older
+駅|えき|station
+新幹線|しんかんせん|Shinkansen; bullet train
+地下鉄|ちかてつ|subway
+船|ふね|ship; boat
+飛行機|ひこうき|airplane
+予約|よやく|reservation
+ツアー||tour
+動物園|どうぶつえん|zoo
+時間|じかん|time
+世界|せかい|world
+美容院|びよういん|beauty parlor
+手袋|てぶくろ|gloves
+生活|せいかつ|life; living
+今年|ことし|this year
+暖かい|あたたかい|warm
+涼しい|すずしい|cool (weather)
+冷たい|つめたい|cold (things/people)
+遅い|おそい|slow; late
+眠い|ねむい|sleepy
+簡単(な)|かんたん|easy; simple
+かかる||to take (time/money)
+泊まる|とまる|to stay (at a hotel)
+なる||to become
+決める|きめる|to decide
+ごろごろする||to chill out at home
+旅行する|りょこうする|to travel
+練習する|れんしゅうする|to practice
+一番|いちばん|best
+どっち/どちら||which
+早く/速く|はやく|early; fast
+歩いて|あるいて|on foot
+〜で||by (transport); with (a tool)
+どうやって||how; by what means
+どのぐらい||how much; how long
+〜週間|〜しゅうかん|for ... weeks
+〜か月|〜かげつ|for ... months
+〜年|〜ねん|... years
+このごろ||these days
+〜後|〜ご|in ... time; after ...
+〜か〜||or
+外国|がいこく|foreign country
+オーストラリア||Australia
+川|かわ|river
+温泉|おんせん|spa; hot spring
+釣り|つり|fishing
+湖|みずうみ|lake
+山|やま|mountain
+キャンプ||camp
+ドライブ||drive
+神社|じんじゃ|shrine
+美術館|びじゅつかん|art museum
+社長|しゃちょう|company president
+歌手|かしゅ|singer
+ルームメイト||roommate
+ホストファミリー||host family
+将来|しょうらい|future
+夢|ゆめ|dream
+お祭り|おまつり|festival
+お正月|おしょうがつ|New Year’s
+お菓子|おかし|snack; sweets
+ビール||beer
+おもちゃ||toy
+今学期|こんがっき|this semester
+来学期|らいがっき|next semester
+授業|じゅぎょう|class
+こちら||this person (polite)
+うそをつく||to tell a lie
+おなかがすく||to become hungry
+飼う|かう|to own (a pet)
+サボる||to cut (classes)
+取る|とる|to take (a class); to get (a grade)
+習う|ならう|to learn
+登る|のぼる|to climb
+走る|はしる|to run
+疲れる|つかれる|to get tired
+やめる||to quit
+けんかする||to have a fight
+紹介する|しょうかいする|to introduce
+ダイエットする||to go on a diet
+遅刻する|ちこくする|to be late (for an appointment)
+留学する|りゅうがくする|to study abroad
+出身|しゅっしん|coming from (place)
+久しぶり|ひさしぶり|it has been a long time
+まあまあ||okay; so-so
+もっと||more
+後|あと|after (an event)
+そして||and then
+〜だけ||just ...; only ...
+〜点|〜てん|... points
+月曜日|げつようび|Monday
+火曜日|かようび|Tuesday
+水曜日|すいようび|Wednesday
+木曜日|もくようび|Thursday
+金曜日|きんようび|Friday
+土曜日|どようび|Saturday
+日曜日|にちようび|Sunday
+何曜日|なんようび|what day of the week
+黄色い|きいろい|yellow
+茶色|ちゃいろ|brown
+緑|みどり|green
+紫|むらさき|purple
+灰色|はいいろ|gray
+ピンク||pink
+オレンジ||orange
+いく||go
+かえる||go back; return
+きく||listen; hear; ask
+のむ||drink
+はなす||speak; talk
+よむ||read
+おきる||get up
+たべる||eat
+ねる||sleep; go to bed
+みる||see; look; watch
+くる||come
+する||do
+べんきょうする||study
+あう||meet; see
+ある||there is
+買う|かう|buy
+かく||write
+まつ||wait
+わかる||understand
+いる||there is; is in
+およぐ||swim
+のる||ride; board
+やる||do; perform
+でかける||go out
+たかい||high
+おいしい||tasty; delicious
+いい||good
+はやい||early
+あたらしい||new
+ふるい||old (thing)
+あつい||hot (weather)
+さむい||cold (weather)
+あつい||hot (thing)
+いそがしい||busy
+おおきい||large
+ちいさい||small
+おもしろい||interesting; funny
+つまらない||boring
+やさしい||easy; kind
+むずかしい||difficult
+かっこいい||good-looking; cool
+こわい||frightening
+たのしい||fun
+やすい||inexpensive; cheap
+すきな||fond of; like
+きらいな||disgusted; dislike
+だいすきな||very fond of; love
+だいきらいな||hate
+きれいな||beautiful; clean
+げんきな||healthy; energetic
+しずかな||quiet
+にぎやかな||lively
+ひまな||not busy; free`;
+let UW="";try{UW=localStorage.getItem("uw")||""}catch(e){}
+const V=[];function mkV(){V.length=0;(VT2+(UW?"\n"+UW:"")).split("\n").filter(l=>l.split("|").length>=3).forEach((l,i)=>{const[f,b,m]=l.split("|");V.push({id:"v"+i,f:f.trim(),b:b.trim()||f.trim(),m:m.trim(),t:"v"})})}mkV();
+const DK={k:K,g:G,v:V};
+const R0=[
+["私{わたし}は毎日{まいにち}学校{がっこう}へ行{い}きます。","I go to school every day."],
+["先生{せんせい}は日本人{にほんじん}です。","The teacher is Japanese."],
+["きのう、新{あたら}しい本{ほん}を読{よ}みました。","Yesterday I read a new book."],
+["今日{きょう}は水曜日{すいようび}ですから、学校{がっこう}へ行{い}きません。","Because today is Wednesday, I won’t go to school."],
+["電車{でんしゃ}で帰{かえ}るつもりです。","I plan to go home by train."],
+["母{はは}と父{ちち}は元気{げんき}です。","My mother and father are well."],
+["北{きた}より南{みなみ}のほうがあついと思{おも}います。","I think the south is hotter than the north."],
+["先生{せんせい}は十五日{じゅうごにち}にテストだと言{い}っていました。","The teacher said there is a test on the 15th."],
+["何{なに}を飲{の}みたいですか。水{みず}をください。","What do you want to drink? Water, please."],
+["休{やす}みの日{ひ}に、本{ほん}を読{よ}んだり、友{とも}だちに会{あ}ったりします。","On days off I read books, meet friends, and so on."]];
+const pick=a=>a[Math.floor(Math.random()*a.length)],cap=s=>s[0].toUpperCase()+s.slice(1);
+const P=[["私{わたし}","I",0],["母{はは}","my mother",1],["父{ちち}","my father",1],["先生{せんせい}","the teacher",1],["男{おとこ}の子{こ}","the boy",1],["女{おんな}の子{こ}","the girl",1]];
+const PL=[["学校{がっこう}","school"],["会社{かいしゃ}","the office"],["東京{とうきょう}","Tokyo"],["山{やま}","the mountain"],["川{かわ}","the river"]];
+const TH=[["学校{がっこう}","The school"],["会社{かいしゃ}","The office"],["山{やま}","The mountain"],["川{かわ}","The river"]];
+const DY=[["月","げつ","Monday"],["火","か","Tuesday"],["水","すい","Wednesday"],["木","もく","Thursday"],["金","きん","Friday"],["土","ど","Saturday"],["日","にち","Sunday"]];
+const AC=[["本{ほん}を読{よ}み","read a book","reads a book","read a book"],["新聞{しんぶん}を読{よ}み","read the newspaper","reads the newspaper","read the newspaper"],["水{みず}を飲{の}み","drink water","drinks water","drank water"],["何{なに}か食{た}べ","eat something","eats something","ate something"]];
+const AJ=[["大{おお}きい","bigger"],["小{ちい}さい","smaller"],["新{あたら}しい","newer"],["高{たか}い","taller"]];
+const NM=[["一","いち"],["二","に"],["三","さん"],["四","よ"],["五","ご"],["六","ろく"],["七","しち"],["八","はち"],["九","く"],["十","じゅう"]];
+const PR=[["百円{ひゃくえん}","100"],["三百円{さんびゃくえん}","300"],["五百円{ごひゃくえん}","500"],["千円{せんえん}","1000"],["三千円{さんぜんえん}","3000"],["一万円{いちまんえん}","10,000"]];
+const IT=[["本{ほん}","The book"],["新聞{しんぶん}","The newspaper"],["水{みず}","The water"]];
+const TP=[
+()=>{const d=pick(DY),p=pick(P),l=pick(PL);return[`${d[0]}曜日{${d[1]}ようび}に、${p[0]}は${l[0]}へ行{い}きます。`,`On ${d[2]}, ${p[1]} ${p[2]?"goes":"go"} to ${l[1]}.`]},
+()=>{const p=pick(P),a=pick(AC);return[`きのう、${p[0]}は${a[0]}ました。`,`Yesterday, ${p[1]} ${a[3]}.`]},
+()=>{const p=pick(P),l=pick(PL);return[`${p[0]}は${l[0]}へ行{い}くつもりです。`,`${p[1]} ${p[2]?"plans":"plan"} to go to ${l[1]}.`]},
+()=>{const p=pick(P),l=pick(PL);return[`${p[0]}は${l[0]}に行{い}きたいです。`,`${p[1]} ${p[2]?"wants":"want"} to go to ${l[1]}.`]},
+()=>{const p=pick(P),a=pick(AC);return[`${p[0]}は${a[0]}たいです。`,`${p[1]} ${p[2]?"wants":"want"} to ${a[1]}.`]},
+()=>{const x=pick(TH),y=pick(TH),j=pick(AJ);return[`${x[0]}は${y[0]}より${j[0]}です。`,`${x[1]} is ${j[1]} than ${y[1].toLowerCase()}.`]},
+()=>{const d=pick(DY),p=pick(P);return[`${p[0]}は${d[0]}曜日{${d[1]}ようび}は休{やす}みだと言{い}っていました。`,`${p[1]} said that ${d[2]} is a day off.`]},
+()=>{const d=pick(DY),p=pick(P);return[`${p[0]}は${d[0]}曜日{${d[1]}ようび}に学校{がっこう}があると思{おも}います。`,`${p[1]} ${p[2]?"thinks":"think"} there is school on ${d[2]}.`]},
+()=>{const i=Math.floor(Math.random()*10),n=NM[i];return[`今{いま}は${n[0]}時{${n[1]}じ}です。`,`It is ${i+1} o’clock now.`]},
+()=>{const t=pick(IT),r=pick(PR);return[`${t[0]}は${r[0]}です。`,`${t[1]} is ${r[1]} yen.`]}];
+function gen(){const o=[],s=new Set();let n=0;while(o.length<10&&n++<200){const[j,e]=pick(TP)();if(s.has(j))continue;s.add(j);o.push([j,cap(e)])}return o}
+let R=R0;
+let S={};try{S=JSON.parse(localStorage.getItem("srs")||"{}")}catch(e){}
+const save=()=>{try{localStorage.setItem("srs",JSON.stringify(S))}catch(e){}};
+const $=id=>document.getElementById(id);
+let tab="k",q=[],flip=false,more=0;
+let FUR=true,EN=false;let rnd=false;try{rnd=localStorage.getItem("rnd")=="1"}catch(e){}
+const sh=a=>a.map(x=>[Math.random(),x]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);
+const ord=()=>`<a onclick="tr()" style="cursor:pointer;text-decoration:underline">order: ${rnd?"random":"in order"}</a>`;
+function tr(){rnd=!rnd;try{localStorage.setItem("rnd",rnd?"1":"0")}catch(e){}build();draw()}
+function build(){if(!DK[tab]){q=[];return}const D=DK[tab],n=Date.now();
+const due=D.filter(c=>S[c.id]&&S[c.id].due<=n);
+const pool=rnd?sh(D.filter(c=>!S[c.id])):D.filter(c=>!S[c.id]),nw=pool.slice(0,10+more);
+q=due.concat(nw);if(rnd)q=sh(q);flip=false}
+function nav(){$("nav").innerHTML=[["k","Kanji"],["v","Vocab"],["g","Grammar"],["s","Summary"],["r","Read"]].map(([k,n])=>`<button class="${tab==k?"on":""}" onclick="go('${k}')">${n}</button>`).join("")}
+function go(t){tab=t;more=0;build();nav();draw()}
+function draw(){const v=$("v");if(tab=="r")return reader(v);if(tab=="s")return summary(v);
+const D=DK[tab],learned=D.filter(c=>S[c.id]).length;
+if(!q.length){v.innerHTML=`<div class="stat">${learned}/${D.length} learned · ${ord()}</div><div class="card" style="cursor:default"><div class="pat">All done ✓</div><p class="mut">Nothing due right now.</p><button class="btn" onclick="more+=10;build();draw()">Study 10 more new</button></div>`;return}
+const c=q[0];let f,b="";
+if(c.t=="k"){f=`<div class="big">${c.f}</div>`;b=`<div class="pat">${c.b}</div><div class="mut">${c.m}</div>`}
+else if(c.t=="v"){f=`<div class="pat" style="font-size:2.5rem">${c.f}</div>`;b=`<div class="pat">${c.b}</div><div class="mut">${c.m}</div>`}else{f=`<div class="pat">${c.f}</div>`;b=`<div>${c.m}</div><div class="mut" style="margin-top:6px">${c.x}</div>`}
+const iv=g=>{const s=S[c.id]||{i:0,e:2.5};return g==0?"1m":(g==1?Math.max(1,Math.round(s.i*1.2)):g==2?(s.i?Math.round(s.i*s.e):1):(s.i?Math.round(s.i*s.e*1.3):4))+"d"};
+v.innerHTML=`<div class="stat">${q.length} left · ${learned}/${D.length} learned · ${ord()}</div>
+<div class="card" onclick="flip=true;draw()">${f}${flip?`<div class="ans">${b}</div>`:`<div class="mut" style="margin-top:20px;font-size:13px">tap or press space</div>`}</div>
+${flip?`<div class="row">${["Again","Hard","Good","Easy"].map((n,g)=>`<button onclick="grade(${g})">${n}<small>${iv(g)}</small></button>`).join("")}</div>`:""}`}
+function grade(g){const c=q[0];const s=S[c.id]||{i:0,e:2.5,r:0};
+if(g==0){s.e=Math.max(1.3,s.e-.2);s.i=0;s.due=Date.now()+6e4;q.push(q.shift())}
+else{s.i=g==1?Math.max(1,Math.round(s.i*1.2)):g==2?(s.i?Math.round(s.i*s.e):1):(s.i?Math.round(s.i*s.e*1.3):4);
+if(g==3)s.e+=.15;if(g==1)s.e=Math.max(1.3,s.e-.15);s.due=Date.now()+s.i*864e5;q.shift()}
+s.r++;S[c.id]=s;save();flip=false;draw()}
+function summary(v){const L=t=>G.filter(c=>(c.f+c.m+c.x).toLowerCase().includes(t.toLowerCase())).map(c=>`<div class="g0"><div class="t">${c.f}</div>${c.m}<div class="mut">${c.x}</div></div>`).join("")||`<p class="mut">No match</p>`;
+v.innerHTML=`<div class="h">TE-FORM
+る-verb: drop る + て (食べて)
+う・つ・る → って (買って)
+ぶ・む・ぬ → んで (飲んで)
+く → いて (行く → 行って)
+ぐ → いで · す → して
+する → して · くる → きて
+
+SHORT FORM
+neg: V-ない (う → わない) · past: V-た
+い-adj: neg くない · past かった
+な-adj / N: じゃない · だった</div><input id="sq" placeholder="search grammar"><div id="sl">${L("")}</div>`;
+$("sq").oninput=e=>{$("sl").innerHTML=L(e.target.value)}}
+function days(d){return Math.max(0,Math.ceil((new Date(d)-new Date())/864e5))}
+function reader(v){
+v.innerHTML=`<div class="stat">Written exam in ${days("2026-12-15")} days (15 Dec) · Oral in ${days("2026-12-17")} days (17 Dec)</div>
+<div class="tools"><button class="btn" id="tn">New sentences</button><button class="btn" id="tf">Furigana</button><button class="btn" id="te">Show all English</button></div>
+<div id="rd">${R.map(([j,e])=>`<div class="s"><div>${j.replace(/([\u4e00-\u9fff]+)\{([^}]+)\}/g,(m,a,r)=>"<ruby>"+[...a].map(c=>`<b data-k="${c}">${c}</b>`).join("")+`<rt>${r}</rt></ruby>`)}</div><div class="en">${e}</div></div>`).join("")}</div>
+<div id="info" class="mut">Tap a kanji to look it up · tap a line for English</div>`;
+const rd=$("rd");
+if(!FUR)rd.classList.add("nof");if(EN)rd.querySelectorAll(".s").forEach(s=>s.classList.add("open"));
+$("tf").onclick=()=>{FUR=!rd.classList.toggle("nof")};
+$("tn").onclick=()=>{R=gen();reader(v)};
+$("te").onclick=()=>{const o=!rd.querySelector(".s.open");EN=o;rd.querySelectorAll(".s").forEach(s=>s.classList.toggle("open",o))};
+rd.onclick=e=>{const k=e.target.dataset&&e.target.dataset.k;
+if(k){e.stopPropagation();const d=KM[k];$("info").innerHTML=d?`<span style="font-size:1.4rem">${k}</span> &nbsp;${d.b} · ${d.m}`:k;return}
+const s=e.target.closest(".s");if(s)s.classList.toggle("open")}}
+document.addEventListener("keydown",e=>{if(tab=="r"||tab=="s"||!q.length)return;
+if(e.key==" "){e.preventDefault();flip=true;draw()}
+else if(flip&&"1234".includes(e.key))grade(+e.key-1)});
+const AL=()=>K.concat(G,V);
+function cl(){$("kb").innerHTML=""}
+const enc=()=>"JP1-"+btoa(AL().map((c,i)=>{const s=S[c.id];return s?[i,s.i,Math.round(s.e*100),s.r||0,Math.round(s.due/6e4)].join(","):""}).filter(Boolean).join(";"));
+function dec(t){t=t.trim();if(!t.startsWith("JP1-"))throw 0;const o={};atob(t.slice(4)).split(";").forEach(p=>{const[a,i,e,r,d]=p.split(",").map(Number);const x=AL()[a];if(x&&!isNaN(d))o[x.id]={i,e:e/100,r,due:d*6e4}});if(!Object.keys(o).length)throw 0;return o}
+$("aw").onclick=()=>{$("kb").innerHTML=`<textarea id="kt" rows=6 placeholder="word|reading|meaning, one per line"></textarea><button class="btn" id="ks">Save words</button> <a onclick="cl()">close</a><div class="mut" style="margin-top:6px">Format: 買う|かう|buy · these are added after the built-in words</div>`;$("kt").value=UW;$("ks").onclick=()=>{UW=$("kt").value.trim();try{localStorage.setItem("uw",UW)}catch(e){}mkV();build();draw();cl()}};
+$("ex").onclick=()=>{const k=enc();$("kb").innerHTML=`<textarea id="kt" readonly rows=4>${k}</textarea><div>Copy this key and keep it somewhere safe. · <a onclick="cl()">close</a></div>`;$("kt").select();try{navigator.clipboard.writeText(k)}catch(e){}};
+$("im").onclick=()=>{$("kb").innerHTML=`<textarea id="kt" rows=4 placeholder="Paste your key here"></textarea><button class="btn" id="kl">Load (replaces current progress)</button><div id="km"></div><a onclick="cl()">close</a>`;$("kl").onclick=()=>{try{S=dec($("kt").value);save();build();draw();$("kb").textContent="Loaded ✓";setTimeout(cl,1500)}catch(e){$("km").textContent="Invalid key"}}};
+$("rs").onclick=()=>{if(!$("rs").dataset.s){$("rs").dataset.s=1;$("rs").textContent="tap again to confirm";return}
+S={};save();$("rs").dataset.s="";$("rs").textContent="reset progress";build();draw()};
+build();nav();draw();
+</script></body></html>
