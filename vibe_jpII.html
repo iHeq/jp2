@@ -682,6 +682,7 @@ const $=id=>document.getElementById(id);
 let tab="k",q=[],flip=false,more=0;
 let FUR=true,EN=false;let NEWN=10,ENDLESS=false;try{NEWN=+localStorage.getItem("nn")||10;ENDLESS=localStorage.getItem("md")=="1"}catch(e){}
 let rnd=false;try{rnd=localStorage.getItem("rnd")=="1"}catch(e){}
+const fr=c=>/[\u4e00-\u9fff]/.test(c.f)&&c.b!=c.f?`<ruby>${c.f}<rt>${c.b}</rt></ruby>`:c.f;
 const sh=a=>a.map(x=>[Math.random(),x]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);
 const lk=(f,t)=>`<a onclick="${f}" style="cursor:pointer;text-decoration:underline">${t}</a>`;
 const ord=()=>[lk("tr()","order: "+(rnd?"random":"in order")),lk("tm()","mode: "+(ENDLESS?"endless":"spaced")),ENDLESS?"":lk("tn2()","new per session: "+NEWN)].filter(Boolean).join(" · ");
@@ -699,7 +700,7 @@ const D=DK[tab],learned=D.filter(c=>S[c.id]).length;
 if(!q.length){v.innerHTML=`<div class="stat">${learned}/${D.length} learned · ${ord()}</div><div class="card" style="cursor:default"><div class="pat">All done ✓</div><p class="mut">Nothing due right now.</p><button class="btn" onclick="more+=NEWN;build();draw()">Study ${NEWN} more new</button></div>`;return}
 const c=q[0];let f,b="";
 if(c.t=="k"){f=`<div class="big">${c.f}</div>`;b=`<div class="pat">${c.b}</div><div class="mut">${c.m}</div>`}
-else if(c.t=="v"){f=`<div class="pat" style="font-size:2.5rem">${c.f}</div>`;b=`<div class="pat">${c.b}</div><div class="mut">${c.m}</div>`}else{f=`<div class="pat">${c.f}</div>`;b=`<div>${c.m}</div><div class="mut" style="margin-top:6px">${c.x}</div>`}
+else if(c.t=="v"){f=`<div class="pat" style="font-size:2.5rem">${fr(c)}</div>`;b=`<div class="pat">${c.b}</div><div class="mut">${c.m}</div>`}else{f=`<div class="pat">${c.f}</div>`;b=`<div>${c.m}</div><div class="mut" style="margin-top:6px">${c.x}</div>`}
 const iv=g=>{const s=S[c.id]||{i:0,e:2.5};return g==0?"1m":(g==1?Math.max(1,Math.round(s.i*1.2)):g==2?(s.i?Math.round(s.i*s.e):1):(s.i?Math.round(s.i*s.e*1.3):4))+"d"};
 v.innerHTML=`<div class="stat">${ENDLESS?"endless":q.length+" left · "+learned+"/"+D.length+" learned"} · ${ord()}</div>
 <div class="card" onclick="flip=true;draw()">${f}${flip?`<div class="ans">${b}</div>`:`<div class="mut" style="margin-top:20px;font-size:13px">tap or press space</div>`}</div>
