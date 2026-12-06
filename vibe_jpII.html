@@ -680,16 +680,17 @@ let S={};try{S=JSON.parse(localStorage.getItem("srs")||"{}")}catch(e){}
 const save=()=>{try{localStorage.setItem("srs",JSON.stringify(S))}catch(e){}};
 const $=id=>document.getElementById(id);
 let tab="k",q=[],flip=false,more=0;
-let FUR=true,EN=false;let NEWN=10,ENDLESS=false;try{NEWN=+localStorage.getItem("nn")||10;ENDLESS=localStorage.getItem("md")=="1"}catch(e){}
+let FUR=true,EN=false;let tot=0,miss=[];let NEWN=10,ENDLESS=false;try{NEWN=+localStorage.getItem("nn")||10;ENDLESS=localStorage.getItem("md")=="1"}catch(e){}
 let rnd=false;try{rnd=localStorage.getItem("rnd")=="1"}catch(e){}
 const fr=c=>/[\u4e00-\u9fff]/.test(c.f)&&c.b!=c.f?`<ruby>${c.f}<rt>${c.b}</rt></ruby>`:c.f;
 const sh=a=>a.map(x=>[Math.random(),x]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);
 const lk=(f,t)=>`<a onclick="${f}" style="cursor:pointer;text-decoration:underline">${t}</a>`;
 const ord=()=>[lk("tr()","order: "+(rnd?"random":"in order")),lk("tm()","mode: "+(ENDLESS?"endless":"spaced")),ENDLESS?"":lk("tn2()","new per session: "+NEWN)].filter(Boolean).join(" · ");
+function onlyMiss(){q=rnd?sh(miss):miss.slice();tot=q.length;miss=[];flip=false;draw()}
 function tm(){ENDLESS=!ENDLESS;try{localStorage.setItem("md",ENDLESS?"1":"0")}catch(e){}more=0;build();draw()}
 function tn2(){const o=[5,10,20,50];NEWN=o[(o.indexOf(NEWN)+1)%4];try{localStorage.setItem("nn",NEWN)}catch(e){}more=0;build();draw()}
 function tr(){rnd=!rnd;try{localStorage.setItem("rnd",rnd?"1":"0")}catch(e){}build();draw()}
-function build(){if(!DK[tab]){q=[];return}const D=DK[tab],n=Date.now();if(ENDLESS){q=rnd?sh(D.slice()):D.slice();flip=false;return}
+function build(){if(!DK[tab]){q=[];return}const D=DK[tab],n=Date.now();if(ENDLESS){q=rnd?sh(D.slice()):D.slice();tot=q.length;miss=[];flip=false;return}
 const due=D.filter(c=>S[c.id]&&S[c.id].due<=n);
 const pool=rnd?sh(D.filter(c=>!S[c.id])):D.filter(c=>!S[c.id]),nw=pool.slice(0,NEWN+more);
 q=due.concat(nw);if(rnd)q=sh(q);flip=false}
@@ -697,15 +698,16 @@ function nav(){$("nav").innerHTML=[["k","Kanji"],["v","Vocab"],["g","Grammar"],[
 function go(t){tab=t;more=0;build();nav();draw()}
 function draw(){const v=$("v");if(tab=="r")return reader(v);if(tab=="s")return summary(v);
 const D=DK[tab],learned=D.filter(c=>S[c.id]).length;
+if(!q.length&&ENDLESS){v.innerHTML=`<div class="stat">endless · ${ord()}</div><div class="card" style="cursor:default"><div class="pat">Round done ✓</div><p class="mut">${tot-miss.length} knew it · ${miss.length} missed</p><div class="row" style="width:100%"><button onclick="build();draw()">Repeat deck</button>${miss.length?`<button onclick="onlyMiss()">Only missed (${miss.length})</button>`:""}</div></div>`;return}
 if(!q.length){v.innerHTML=`<div class="stat">${learned}/${D.length} learned · ${ord()}</div><div class="card" style="cursor:default"><div class="pat">All done ✓</div><p class="mut">Nothing due right now.</p><button class="btn" onclick="more+=NEWN;build();draw()">Study ${NEWN} more new</button></div>`;return}
 const c=q[0];let f,b="";
 if(c.t=="k"){f=`<div class="big">${c.f}</div>`;b=`<div class="pat">${c.b}</div><div class="mut">${c.m}</div>`}
 else if(c.t=="v"){f=`<div class="pat" style="font-size:2.5rem">${fr(c)}</div>`;b=`<div class="pat">${c.b}</div><div class="mut">${c.m}</div>`}else{f=`<div class="pat">${c.f}</div>`;b=`<div>${c.m}</div><div class="mut" style="margin-top:6px">${c.x}</div>`}
 const iv=g=>{const s=S[c.id]||{i:0,e:2.5};return g==0?"1m":(g==1?Math.max(1,Math.round(s.i*1.2)):g==2?(s.i?Math.round(s.i*s.e):1):(s.i?Math.round(s.i*s.e*1.3):4))+"d"};
-v.innerHTML=`<div class="stat">${ENDLESS?"endless":q.length+" left · "+learned+"/"+D.length+" learned"} · ${ord()}</div>
+v.innerHTML=`<div class="stat">${ENDLESS?"endless "+(tot-q.length+1)+"/"+tot:q.length+" left · "+learned+"/"+D.length+" learned"} · ${ord()}</div>
 <div class="card" onclick="flip=true;draw()">${f}${flip?`<div class="ans">${b}</div>`:`<div class="mut" style="margin-top:20px;font-size:13px">tap or press space</div>`}</div>
-${flip?`<div class="row">${(ENDLESS?["Next"]:["Again","Hard","Good","Easy"]).map((n,g)=>`<button onclick="grade(${g})">${n}<small>${ENDLESS?"":iv(g)}</small></button>`).join("")}</div>`:""}`}
-function grade(g){if(ENDLESS){q.push(q.shift());flip=false;draw();return}const c=q[0];const s=S[c.id]||{i:0,e:2.5,r:0};
+${flip?`<div class="row">${(ENDLESS?["Missed","Knew it"]:["Again","Hard","Good","Easy"]).map((n,g)=>`<button onclick="grade(${g})">${n}<small>${ENDLESS?"":iv(g)}</small></button>`).join("")}</div>`:""}`}
+function grade(g){if(ENDLESS){const c0=q.shift();if(g==0)miss.push(c0);flip=false;draw();return}const c=q[0];const s=S[c.id]||{i:0,e:2.5,r:0};
 if(g==0){s.e=Math.max(1.3,s.e-.2);s.i=0;s.due=Date.now()+6e4;q.push(q.shift())}
 else{s.i=g==1?Math.max(1,Math.round(s.i*1.2)):g==2?(s.i?Math.round(s.i*s.e):1):(s.i?Math.round(s.i*s.e*1.3):4);
 if(g==3)s.e+=.15;if(g==1)s.e=Math.max(1.3,s.e-.15);s.due=Date.now()+s.i*864e5;q.shift()}
@@ -740,7 +742,7 @@ if(k){e.stopPropagation();const d=KM[k];$("info").innerHTML=d?`<span style="font
 const s=e.target.closest(".s");if(s)s.classList.toggle("open")}}
 document.addEventListener("keydown",e=>{if(tab=="r"||tab=="s"||!q.length)return;
 if(e.key==" "){e.preventDefault();flip=true;draw()}
-else if(flip&&"1234".includes(e.key))grade(+e.key-1)});
+else if(flip&&(ENDLESS?"12":"1234").includes(e.key))grade(+e.key-1)});
 const AL=()=>K.concat(G,V);
 function cl(){$("kb").innerHTML=""}
 const enc=()=>"JP1-"+btoa(AL().map((c,i)=>{const s=S[c.id];return s?[i,s.i,Math.round(s.e*100),s.r||0,Math.round(s.due/6e4)].join(","):""}).filter(Boolean).join(";"));
